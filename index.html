@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Code for Good | NGO Tracker</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f4f7f6; margin: 0; padding: 40px; }
+        .container { max-width: 800px; margin: auto; background: white; padding: 30px; border-radius: 10px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+        h1 { color: #0056b3; border-bottom: 2px solid #eee; padding-bottom: 10px; }
+        h2 { color: #333; margin-top: 30px; }
+        label { font-weight: bold; display: block; margin-top: 15px; color: #555; }
+        input { width: 100%; padding: 10px; margin-top: 5px; border: 1px solid #ccc; border-radius: 5px; box-sizing: border-box; }
+        button { width: 100%; padding: 12px; margin-top: 20px; background-color: #0056b3; color: white; border: none; border-radius: 5px; cursor: pointer; font-size: 16px; font-weight: bold; transition: 0.3s; }
+        button:hover { background-color: #004494; }
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+        th, td { border: 1px solid #ddd; padding: 12px; text-align: left; }
+        th { background-color: #0056b3; color: white; }
+        tr:nth-child(even) { background-color: #f9f9f9; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>🤝 Code for Good: Donation Tracker</h1>
+        <p>Transparent end-to-end financial tracking for non-profit organizations.</p>
+
+        <h2>Log a New Donation</h2>
+        <form id="donationForm">
+            <label>Donor Name:</label>
+            <input type="text" id="donorName" required placeholder="e.g., Sayyad Zaeem">
+
+            <label>Donation Amount ($):</label>
+            <input type="number" id="amount" required placeholder="500">
+
+            <label>Designated Cause:</label>
+            <input type="text" id="cause" required placeholder="e.g., Rural Education, Healthcare">
+
+            <button type="submit">Submit Secure Donation</button>
+        </form>
+
+        <h2>Live Donation Ledger</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Donor Name</th>
+                    <th>Amount</th>
+                    <th>Cause</th>
+                    <th>Date Logged</th>
+                </tr>
+            </thead>
+            <tbody id="donationsTable">
+                </tbody>
+        </table>
+    </div>
+
+    <script>
+        // 1. Function to fetch data from your API and update the table
+        async function loadDonations() {
+            const response = await fetch('/donations/');
+            const data = await response.json();
+            
+            const table = document.getElementById('donationsTable');
+            table.innerHTML = ''; // Clear old data
+            
+            data.forEach(donation => {
+                table.innerHTML += `
+                    <tr>
+                        <td>${donation[0]}</td>
+                        <td>${donation[1]}</td>
+                        <td>$${donation[2]}</td>
+                        <td>${donation[3]}</td>
+                        <td>${donation[4]}</td>
+                    </tr>
+                `;
+            });
+        }
+
+        // 2. Function to handle the form submission
+        document.getElementById('donationForm').addEventListener('submit', async (e) => {
+            e.preventDefault(); // Stop page from refreshing
+            
+            // Get values from the boxes
+            const donorName = document.getElementById('donorName').value;
+            const amount = parseFloat(document.getElementById('amount').value);
+            const cause = document.getElementById('cause').value;
+
+            // Send to Python API
+            await fetch('/donations/', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ donor_name: donorName, amount: amount, cause: cause })
+            });
+
+            // Clear the form and reload the table
+            document.getElementById('donationForm').reset();
+            loadDonations(); 
+        });
+
+        // Load data immediately when the page opens
+        loadDonations();
+    </script>
+
+</body>
+</html>
